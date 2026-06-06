@@ -1,8 +1,10 @@
-extends Node
+extends Resource
 
-var assets := []
+class_name DataHandler
+
+static var assets := []
 enum PieceNames {white_bishop, white_king, white_knight, white_pawn, white_queen, white_rook, black_bishop, black_king, black_knight, black_pawn, black_queen, black_rook}
-var fen_dict := {
+static var fen_dict := {
 	"b" = PieceNames.black_bishop, "k" = PieceNames.black_king,
 	"n" = PieceNames.black_knight, "p" = PieceNames.black_pawn,
 	"q" = PieceNames.black_queen, "r" = PieceNames.black_rook,
@@ -14,7 +16,7 @@ var fen_dict := {
 enum slot_states{NONE, FREE, CHECK}
 
 # Called when the node enters the scene tree for the first time.
-func _ready() -> void:
+static func setup_assets_path() -> void:
 	assets.append("res://image/pieces/white_bishop.png") #0
 	assets.append("res://image/pieces/white_king.png") #1
 	assets.append("res://image/pieces/white_knight.png") #2
@@ -31,6 +33,6 @@ func _ready() -> void:
 	
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+## Called every frame. 'delta' is the elapsed time since the previous frame.
+#func _process(delta: float) -> void:
+#	pass

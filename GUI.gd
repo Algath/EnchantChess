@@ -56,7 +56,7 @@ func create_slot():
 	grid_array.push_back(new_slot)
 	new_slot.slot_clicked.connect(_on_slot_clicked)
 	
-func _on_slot_clicked(slot)->void:
+func _on_slot_clicked(slot) -> void:
 	if not piece_selected:
 		return
 	if slot.state != DataHandler.slot_states.FREE: return

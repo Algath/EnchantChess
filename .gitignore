@@ -6,3 +6,4 @@
 icon.svg.import
 image/attack/glace.png.import
 .godot\imported
+*.tmp

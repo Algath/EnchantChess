@@ -21,8 +21,8 @@ func rook_path(rook_position, self_board, occupied_board, is_black):
 	# Calculate moves to the right
 	for dir in direction:
 		var targetPos = rook_position + dir
-
-		if (dir == 1 and rook_position % 8 == 7) :
+		
+		if (dir == 1 and rook_position % 8 == 7):
 			continue
 		elif (dir == -1 and rook_position % 8 == 0):
 			continue
@@ -31,6 +31,7 @@ func rook_path(rook_position, self_board, occupied_board, is_black):
 			
 		if (occupied_board & (1 << targetPos)) != 0:
 			break
+			
 		legal_moves |= 1 << targetPos
 	return legal_moves
 

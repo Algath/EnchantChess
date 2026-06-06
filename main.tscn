@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://cqh4ic0uj4xst"]
+[gd_scene load_steps=5 format=3 uid="uid://cqh4ic0uj4xst"]
 
 [ext_resource type="PackedScene" uid="uid://c5hi66wninwkb" path="res://gui.tscn" id="1_ig7tw"]
+[ext_resource type="Script" path="res://main.gd" id="1_ouo3c"]
 [ext_resource type="PackedScene" uid="uid://8axewicbs5uk" path="res://menu.tscn" id="2_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://rcosua42olu5" path="res://lan_menu.tscn" id="3_h2yge"]
 
@@ -11,12 +12,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_ouo3c")
 
 [node name="Gui" parent="." instance=ExtResource("1_ig7tw")]
 layout_mode = 1
 
 [node name="Menu" parent="." instance=ExtResource("2_0xm2m")]
-visible = false
 layout_mode = 1
 
 [node name="LanMenu" parent="." instance=ExtResource("3_h2yge")]
