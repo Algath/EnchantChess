@@ -13,7 +13,7 @@ static var fen_dict := {
 	"Q" = PieceNames.white_queen, "R" = PieceNames.white_rook,
 }
 
-enum slot_states{NONE, FREE, CHECK}
+enum slot_states{NONE, FREE, ATTACK}
 
 # Called when the node enters the scene tree for the first time.
 static func setup_assets_path() -> void:
