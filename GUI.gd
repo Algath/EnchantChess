@@ -67,6 +67,7 @@ func _ready() -> void:
 		grid.resize(64)
 		grid.fill(-1)
 		parse_fen(GameData.current_fen)
+		bitboard.init_bit_board(GameData.current_fen)
 		timer.queue_free()
 	)
 	timer.start()
@@ -144,14 +145,14 @@ func move_piece(piece, location) -> void:
 #		piece_array[location].queue_free()
 #		piece_array[location] = 0
 		
-	# remove_from_bitboard(piece)	
+	remove_from_bitboard(piece)	
 	var tween = get_tree().create_tween()
 	# tween.tween_property(piece, "global_position", grid_array[location].global_position + icon_offset, 0.2)
 	tween.tween_property(piece, "global_position", slot_list[location].global_position + icon_offset, 0.2)
 #	piece_array[piece.slot_ID] = 0 #delete place from original spot
 #	piece_array[location] = piece #move it to the new location
 #	piece.slot_ID = location
-#	bitboard.add_piece(63-location, piece.type)
+	bitboard.add_piece(63-location, piece.type)
 
 	grid[piece.slot_ID] = -1
 	grid[location] = piece.piece_id
@@ -206,7 +207,7 @@ func _on_piece_selected(piece):
 	
 	# Récupérer les bitboards appropriés selon la couleur
 	var self_board = blackBoard if isBlack else whiteBoard
-	var enemy_board = whiteBoard if !isBlack else blackBoard
+	var enemy_board = blackBoard if !isBlack else whiteBoard
 	
 	# Appeler la bonne fonction avec les paramètres appropriés
 	var valid_moves = generate_path.call(function_to_call.to_lower(), 63 - piece.slot_ID, self_board, enemy_board, isBlack)
@@ -242,12 +243,13 @@ func parse_fen(fen: String) -> void:
 func _on_test_button_pressed(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		clear_board_filter()
-		#parse_fen(fen)
-		bitboard.init_bit_board(GameData.current_fen)
-		set_board_filter(bitboard.get_black_bitboard())
+		# parse_fen(fen)
+		# bitboard.init_bit_board(GameData.current_fen)
+		# set_board_filter(bitboard.get_black_bitboard())
 		# print(bitboard.get_bitboard())
 		
 		bitboard.debug_bitboard(bitboard.get_black_bitboard())
+		bitboard.debug_bitboard(bitboard.get_white_bitboard())
 		
 		pass
 

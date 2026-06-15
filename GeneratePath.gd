@@ -15,6 +15,8 @@ func print_bitboard(board):
 		print(line)
 	print("")
 
+
+# Retourne les déplacements de la tour -> elle ne se déplace que de 1 case
 func rook_path(rook_position, self_board, occupied_board, is_black):
 	var legal_moves = 0
 	var direction = [1, -1, 8, -8]
@@ -30,86 +32,131 @@ func rook_path(rook_position, self_board, occupied_board, is_black):
 			continue
 			
 		if (occupied_board & (1 << targetPos)) != 0:
-			break
+			continue
+			
+		if (self_board & (1 << targetPos)) != 0:
+			continue
 			
 		legal_moves |= 1 << targetPos
 	return legal_moves
 
-func knight_path(knight_position, self_board, enemy_board, is_black):
-	var knight_mask = 43234889994
-	var shift_amount = knight_position - 18
-	
-	if shift_amount >= 0:
-		knight_mask <<= shift_amount
-	else:
-		knight_mask >>= -shift_amount
-	
-	if knight_position % 8 > 5:
-		knight_mask &= ~0x303030303030303
-	
-	if knight_position % 8 < 2:
-		knight_mask &= ~0x4040404040404040
-	
-	knight_mask ^= self_board & knight_mask
-	return knight_mask
 
+# Retourne les déplacements du cheval -> identique au classique
+func knight_path(position, self_board, enemy_board, is_black):
+	var legal_moves = 0
+	var moves = [17, 10, -6, -15, -17, -10, 6, 15]  # dans le sens anti-horaire
+
+	var col = position % 8
+	var row = position / 8
+
+	for move in moves:
+
+		if col > 6 && (move == 17 || move == -15):
+			continue
+
+		if col > 5 && (move == 10 || move == -6):
+			continue
+
+		if col < 2 && (move == -10 || move == 6):
+			continue
+
+		if col < 1 && (move == -17 || move == 15):
+			continue
+
+		var p = position + move
+		
+		if p < 0 || p >= 64:
+			continue
+			
+		if (enemy_board & (1 << p)) != 0:
+			continue
+			
+		if (self_board & (1 << p)) != 0:
+			continue
+		
+		legal_moves |= 1 << p
+
+	return legal_moves
+
+
+# Retourne les déplacements de la sorcière -> en diagonal et en traversant les bords du plateau
 func bishop_path(bishop_position, self_board, enemy_board, is_black):
 	var legal_moves = 0
+	var dirs = [[1,1], [1,-1], [-1,1], [-1,-1]]
 	
-	# Calculate moves to the top left (diagonal)
-	for i in range(bishop_position + 9, 64, 9):
-		if i % 8 == 0:  # Reached right edge
-			break
-		# Check if the spot is occupied by an enemy
-		if (enemy_board & (1 << i)) != 0:
+	var row = bishop_position / 8
+	var col = bishop_position % 8
+	
+	for dir in dirs:
+		var r = row
+		var c = col
+		
+		while true:
+			
+			r = (r + dir[0] + 8) % 8
+			c = (c + dir[1] + 8) % 8
+			
+			var i = r * 8 + c
+			
+			if i == bishop_position:
+				break
+				
+			if (enemy_board & (1 << i)) != 0:
+				break
+			if (self_board & (1 << i)) != 0:
+				break
+				
 			legal_moves |= 1 << i
-			break
-		# Check if the spot is occupied by self
-		if (self_board & (1 << i)) != 0:
-			break
-		legal_moves |= 1 << i
-	
-	# Moves to the top right (diagonal)
-	for i in range(bishop_position + 7, 64, 7):
-		if i % 8 == 7:  # Reached left edge
-			break
-		if (enemy_board & (1 << i)) != 0:
-			legal_moves |= 1 << i
-			break
-		if (self_board & (1 << i)) != 0:
-			break
-		legal_moves |= 1 << i
-	
-	# Moves to the bottom left (diagonal)
-	for i in range(bishop_position - 7, -1, -7):
-		if i % 8 == 0:  # Reached right edge
-			break
-		if (enemy_board & (1 << i)) != 0:
-			legal_moves |= 1 << i
-			break
-		if (self_board & (1 << i)) != 0:
-			break
-		legal_moves |= 1 << i
-	
-	# Moves to the bottom right (diagonal)
-	for i in range(bishop_position - 9, -1, -9):
-		if i % 8 == 7:  # Reached left edge
-			break
-		if (enemy_board & (1 << i)) != 0:
-			legal_moves |= 1 << i
-			break
-		if (self_board & (1 << i)) != 0:
-			break
-		legal_moves |= 1 << i
-	
+			
 	return legal_moves
+	
 
+# Retourne les déplacements de la reine du givre -> diagonale + horizontale + verticale classique
 func queen_path(queen_position, self_board, enemy_board, is_black):
 	var legal_moves = 0
-	legal_moves = bishop_path(queen_position, self_board, enemy_board, is_black) | rook_path(queen_position, self_board, enemy_board, is_black)
+	
+	var disp = [-9, 7, -7, 9, # diagonales
+				-8, 1, -1, 8] # horizontale + verticale
+	
+	for d in disp:
+		
+		for i in range(8):
+			
+			var p = queen_position + i * d
+			
+			if p < 0 || p > 64:
+				break
+				
+			if p == queen_position:
+				continue
+			
+			if (enemy_board & (1 << p)) != 0:
+				break
+
+			if (self_board & (1 << p)) != 0:
+				break
+			
+			# Pas téléportation horizontale
+			if d == 1 || d == -1:
+				if p / 8 != queen_position / 8:
+					break
+				
+			# Pas téléportation en diagonale
+			if abs((p % 8) - (queen_position % 8)) > i:
+				break
+				
+			legal_moves |= 1 << p
+	
 	return legal_moves
 
+
+# Retourne les déplacements du roi -> il n'en a pas
 func king_path(king_position, self_board, enemy_board, is_black):
+	return 0
+
+
+# Retorune les actions possible du roi -> ce déplacer sur une une pièce amie pour s'enfuir
+func king_attack(king_position, self_board, enemy_board, is_black):
 	var king_mask = 0
 	
 	# Génération du masque standard du roi (toutes les cases adjacentes)
@@ -136,6 +183,8 @@ func king_path(king_position, self_board, enemy_board, is_black):
 	
 	return king_mask
 
+
+# Retourne les déplacements possible du pion
 func pawn_path(pawn_position, self_board, enemy_board, is_black):
 	var pawn_mask = 0
 	
@@ -150,7 +199,7 @@ func pawn_path(pawn_position, self_board, enemy_board, is_black):
 	
 	# Vérifier si la case devant est occupée (par une pièce amie ou ennemie)
 	# Si oui, annuler le mouvement
-	pawn_mask ^= pawn_mask & (self_board | enemy_board)
+	pawn_mask &= ~(self_board | enemy_board)
 	
 	# On ne garde pas la partie attack_mask car les pions ne peuvent plus attaquer
 	
